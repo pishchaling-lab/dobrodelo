@@ -1,0 +1,130 @@
+
+{% extends "base.html" %}
+
+{% block title %}Мой профиль · ДоброДело{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto px-4 py-10">
+
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
+
+        <h1 class="text-2xl font-bold text-slate-800 mb-2">
+            Мой профиль волонтёра
+        </h1>
+
+        <p class="text-slate-500 mb-8">
+            Расскажите о своих навыках и интересах.
+            Это поможет подобрать подходящие волонтёрские проекты.
+        </p>
+
+        {% set selected_skills = volunteer_profile.skills.split(';') if volunteer_profile.skills else [] %}
+        {% set selected_interests = volunteer_profile.interests.split(';') if volunteer_profile.interests else [] %}
+
+        <form method="POST">
+
+            <!-- Навыки -->
+            <div class="mb-8">
+                <h2 class="text-lg font-semibold text-slate-800 mb-2">
+                    Мои навыки
+                </h2>
+
+                <p class="text-sm text-slate-500 mb-4">
+                    Выберите всё, что умеете делать.
+                </p>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+
+                    {% set skills = [
+                        'Организация мероприятий',
+                        'Работа с детьми',
+                        'Работа с пожилыми людьми',
+                        'Фотография и видеосъёмка',
+                        'Дизайн и творчество',
+                        'Работа с компьютером',
+                        'Общение с людьми',
+                        'Первая помощь',
+                        'Работа в команде',
+                        'Водительские навыки'
+                    ] %}
+
+                    {% for skill in skills %}
+                    <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 hover:bg-emerald-50 cursor-pointer transition">
+                        <input
+                            type="checkbox"
+                            name="skills"
+                            value="{{ skill }}"
+                            {% if skill in selected_skills %}checked{% endif %}
+                            class="w-4 h-4 accent-emerald-600"
+                        >
+                        <span class="text-sm text-slate-700">{{ skill }}</span>
+                    </label>
+                    {% endfor %}
+
+                </div>
+            </div>
+
+            <div class="border-t border-slate-200 my-8"></div>
+
+            <!-- Интересы -->
+            <div class="mb-8">
+                <h2 class="text-lg font-semibold text-slate-800 mb-2">
+                    Мои интересы
+                </h2>
+
+                <p class="text-sm text-slate-500 mb-4">
+                    Выберите направления волонтёрской деятельности,
+                    которые вам интересны.
+                </p>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+
+                    {% set interests = [
+                        'Животные',
+                        'Экология',
+                        'Социальная помощь',
+                        'Помощь детям',
+                        'Культура',
+                        'Спорт',
+                        'Помощь пожилым людям',
+                        'Образование'
+                    ] %}
+
+                    {% for interest in interests %}
+                    <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 hover:bg-emerald-50 cursor-pointer transition">
+                        <input
+                            type="checkbox"
+                            name="interests"
+                            value="{{ interest }}"
+                            {% if interest in selected_interests %}checked{% endif %}
+                            class="w-4 h-4 accent-emerald-600"
+                        >
+                        <span class="text-sm text-slate-700">{{ interest }}</span>
+                    </label>
+                    {% endfor %}
+
+                </div>
+            </div>
+
+            <div class="flex flex-wrap gap-3 pt-4">
+
+                <button
+                    type="submit"
+                    class="px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-medium rounded-xl transition">
+                    <i class="fa-solid fa-check mr-2"></i>
+                    Сохранить изменения
+                </button>
+
+                <a
+                    href="{{ url_for('volunteer.dashboard') }}"
+                    class="px-6 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium rounded-xl transition">
+                    Назад
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+{% endblock %}

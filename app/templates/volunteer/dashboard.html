@@ -69,6 +69,91 @@
         </div>
     </div>
 
+
+    
+<!-- Рекомендованные проекты -->
+<div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 mb-8">
+
+    <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-3 mb-5">
+        <div>
+            <h2 class="text-lg font-bold text-slate-900">
+                <i class="fa-solid fa-wand-magic-sparkles text-brand-600 mr-2"></i>
+                Рекомендованные проекты
+            </h2>
+            <p class="text-sm text-slate-500 mt-1">
+                Подобраны на основе ваших интересов и навыков
+            </p>
+        </div>
+
+        <a href="{{ url_for('volunteer.profile') }}"
+           class="text-sm text-brand-600 hover:text-brand-700 font-medium">
+            Изменить интересы и навыки
+        </a>
+    </div>
+
+    {% if recommended_projects %}
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+
+            {% for project in recommended_projects %}
+
+                <div class="border border-slate-200 rounded-xl p-5 hover:border-brand-300 hover:shadow-sm transition">
+
+                    <span class="inline-block text-xs font-medium bg-brand-50 text-brand-700 px-3 py-1 rounded-full mb-3">
+                        {{ project.category }}
+                    </span>
+
+                    <h3 class="font-bold text-slate-900 mb-2">
+                        {{ project.title }}
+                    </h3>
+
+                    <p class="text-sm text-slate-500 mb-3">
+                        {{ project.description[:130] }}
+                        {% if project.description|length > 130 %}...{% endif %}
+                    </p>
+
+                    <div class="text-xs text-slate-500 mb-4">
+                        <i class="fa-solid fa-building mr-1"></i>
+                        {{ project.organization.name }}
+                        <br>
+                        <i class="fa-solid fa-location-dot mr-1 mt-2"></i>
+                        {{ project.city }}
+                    </div>
+
+                    <a href="{{ url_for('main.project_detail', project_id=project.id) }}"
+                       class="block text-center bg-brand-600 hover:bg-brand-700 text-white rounded-lg py-2.5 text-sm font-medium transition">
+                        Подробнее о проекте
+                    </a>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="text-center py-8">
+            <i class="fa-solid fa-compass text-3xl text-slate-300 mb-3"></i>
+
+            <p class="text-slate-600 font-medium">
+                Пока нет подходящих рекомендаций
+            </p>
+
+            <p class="text-sm text-slate-400 mt-1">
+                Попробуйте выбрать больше интересов и навыков в профиле.
+            </p>
+
+            <a href="{{ url_for('volunteer.profile') }}"
+               class="inline-block mt-4 text-sm text-brand-600 hover:underline font-semibold">
+                Заполнить профиль
+            </a>
+        </div>
+
+    {% endif %}
+
+</div>
+
     <!-- Список моих заявок на смены (FR-13, FR-15) -->
     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="p-6 border-b border-slate-100 flex justify-between items-center">

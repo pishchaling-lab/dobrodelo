@@ -1,9 +1,11 @@
+
 from flask import Blueprint, render_template, redirect, url_for, flash, request
 from flask_login import login_user, logout_user, login_required, current_user
 from datetime import datetime
-from app.models import db, User, Organization
+from app.models import db, User, Organization, VolunteerProfile
 
 auth_bp = Blueprint('auth', __name__)
+
 
 @auth_bp.route('/login', methods=['GET', 'POST'])
 def login():
@@ -22,18 +24,22 @@ def login():
         if user and user.check_password(password):
             login_user(user)
             flash(f'Добро пожаловать, {user.full_name}!', 'success')
+
             next_page = request.args.get('next')
             if next_page:
                 return redirect(next_page)
+
             if user.role == 'admin':
                 return redirect(url_for('admin.dashboard'))
             elif user.role == 'coordinator':
                 return redirect(url_for('coordinator.dashboard'))
+
             return redirect(url_for('volunteer.dashboard'))
         else:
             flash('Неверный адрес электронной почты или пароль.', 'danger')
 
     return render_template('auth/login.html')
+
 
 @auth_bp.route('/register', methods=['GET', 'POST'])
 def register():
@@ -54,9 +60,12 @@ def register():
             return redirect(url_for('auth.register'))
 
         birth_date = None
+
         if birth_date_str:
             try:
-                birth_date = datetime.strptime(birth_date_str, '%Y-%m-%d').date()
+                birth_date = datetime.strptime(
+                    birth_date_str, '%Y-%m-%d'
+                ).date()
             except ValueError:
                 pass
 
@@ -68,31 +77,58 @@ def register():
             birth_date=birth_date,
             phone=phone
         )
-        user.set_password(password)
-        db.session.add(user)
-        db.session.commit()
 
-        # Если регистрируется организатор, создаем черновик организации
-        if role == 'coordinator':
-            org_name = request.form.get('org_name', f'Организация {full_name}').strip()
+        user.set_password(password)
+
+        db.session.add(user)
+        db.session.flush()
+
+        # Создаём профиль волонтёра
+        if role == 'volunteer':
+            profile = VolunteerProfile(
+                user_id=user.id,
+                city=city,
+                birth_date=birth_date,
+                no_show_count=0
+            )
+            db.session.add(profile)
+
+        # Создаём черновик организации для организатора
+        elif role == 'coordinator':
+            org_name = request.form.get(
+                'org_name',
+                f'Организация {full_name}'
+            ).strip()
+
             org = Organization(
                 name=org_name,
                 city=city,
                 contact_email=email,
                 contact_phone=phone,
                 owner_id=user.id,
-                is_verified=False  # Требует модерации (FR-03)
+                is_verified=False
             )
             db.session.add(org)
-            db.session.commit()
-            flash('Регистрация успешна! Ваша организация отправлена на проверку модератором.', 'info')
+
+        db.session.commit()
+
+        if role == 'coordinator':
+            flash(
+                'Регистрация успешна! Ваша организация отправлена '
+                'на проверку модератором.',
+                'info'
+            )
         else:
-            flash('Регистрация успешна! Теперь вы можете войти в систему.', 'success')
+            flash(
+                'Регистрация успешна! Теперь вы можете войти в систему.',
+                'success'
+            )
 
         login_user(user)
         return redirect(url_for('main.index'))
 
     return render_template('auth/register.html')
+
 
 @auth_bp.route('/logout')
 @login_required

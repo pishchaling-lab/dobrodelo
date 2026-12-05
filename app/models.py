@@ -99,6 +99,13 @@ class Shift(db.Model):
     min_age = db.Column(db.Integer, default=14)  # Минимальный возраст
     parent_consent_required = db.Column(db.Boolean, default=True)  # Согласие родителей для несовершеннолетних (FR-21)
 
+    qr_token = db.Column(
+        db.String(64),
+        unique=True,
+        nullable=True,
+        index=True
+    )
+
     # Relationships
     applications = db.relationship('Application', backref='shift', lazy=True, cascade="all, delete-orphan")
 

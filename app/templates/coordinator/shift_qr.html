@@ -1,0 +1,34 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+
+    <h2>QR-код для подтверждения посещения</h2>
+
+    <h4>{{ shift.date }}</h4>
+
+    <p>
+        Время: {{ shift.start_time }} — {{ shift.end_time }}
+    </p>
+
+    <div class="mt-4 mb-4">
+        <img
+            src="{{ url_for('coordinator.shift_qr_image', shift_id=shift.id) }}"
+            alt="QR-код подтверждения посещения"
+            width="300"
+            height="300"
+        >
+    </div>
+
+    <p>Ссылка для подтверждения посещения:</p>
+
+    <input
+        type="text"
+        class="form-control"
+        value="{{ confirmation_url }}"
+        readonly
+    >
+
+</div>
+{% endblock %}
