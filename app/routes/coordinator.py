@@ -15,7 +15,7 @@ from flask_login import login_required, current_user
 
 from app.models import (
     db, Project, Shift, Application, Organization,
-    Attendance, HoursRecord, VolunteerProfile
+    Attendance, HoursRecord, VolunteerProfile, Notification
 )
 
 
@@ -409,6 +409,35 @@ def update_application_status(app_id, new_status):
             )
 
     application.status = new_status
+    if new_status == 'approved':
+        reminder_type = f'shift_reminder:{application.shift_id}'
+        reminder = Notification.query.filter_by(
+            recipient_id=application.volunteer_id,
+            type=reminder_type
+        ).first()
+
+        if application.shift.date >= datetime.utcnow().date():
+            reminder_date = application.shift.date - timedelta(days=1)
+            if reminder:
+                reminder.status = 'pending'
+                reminder.sent_at = None
+                reminder.scheduled_at = datetime.combine(
+                    reminder_date,
+                    datetime.min.time()
+                )
+            else:
+                reminder = Notification(
+                    recipient_id=application.volunteer_id,
+                    type=reminder_type,
+                    channel='in_app',
+                    scheduled_at=datetime.combine(
+                        reminder_date,
+                        datetime.min.time()
+                    ),
+                    status='pending'
+                )
+                db.session.add(reminder)
+
     db.session.commit()
 
     flash(

@@ -2,7 +2,10 @@
 from flask import Blueprint, render_template, redirect, url_for, flash, request
 from flask_login import login_required, current_user
 from datetime import datetime
-from app.models import db, Shift, Application, VolunteerProfile, Project, Organization
+from app.models import (
+    db, Shift, Application, VolunteerProfile, Project, Organization,
+    Notification
+)
 
 volunteer_bp = Blueprint('volunteer', __name__)
 
@@ -121,6 +124,52 @@ def dashboard():
         attended_count=attended_count,
         recommended_projects=recommended_projects
     )
+
+
+@volunteer_bp.route('/notifications')
+@login_required
+def notifications():
+    if current_user.role != 'volunteer':
+        flash('Доступ разрешён только волонтёрам.', 'danger')
+        return redirect(url_for('main.index'))
+
+    items = Notification.query.filter_by(
+        recipient_id=current_user.id
+    ).filter(
+        Notification.type.like('shift_reminder:%')
+    ).order_by(Notification.scheduled_at.asc()).all()
+
+    reminders = []
+    for item in items:
+        shift_id = item.type.split(':', 1)[1]
+        shift = Shift.query.get(shift_id)
+        if shift:
+            reminders.append((item, shift))
+
+    return render_template(
+        'volunteer/notifications.html',
+        reminders=reminders
+    )
+
+
+@volunteer_bp.route('/notifications/<int:notification_id>/read', methods=['POST'])
+@login_required
+def mark_notification_read(notification_id):
+    if current_user.role != 'volunteer':
+        flash('Доступ разрешён только волонтёрам.', 'danger')
+        return redirect(url_for('main.index'))
+
+    notification = Notification.query.filter_by(
+        id=notification_id,
+        recipient_id=current_user.id
+    ).first_or_404()
+
+    if notification.type.startswith('shift_reminder:'):
+        notification.status = 'read'
+        notification.sent_at = datetime.utcnow()
+        db.session.commit()
+
+    return redirect(url_for('volunteer.notifications'))
 
 
 @volunteer_bp.route('/profile', methods=['GET', 'POST'])
