@@ -67,6 +67,26 @@
                             <span class="text-xs text-slate-400">&bull; {{ project.city }}</span>
                         </div>
                         <h3 class="text-lg font-bold text-slate-900 mt-1">{{ project.title }}</h3>
+                        <div class="mt-2 flex flex-wrap items-center gap-2">
+                            {% if project.status in ['open', 'recruitment_open'] %}
+                                <span class="px-2 py-1 rounded bg-emerald-50 text-emerald-700 text-xs font-semibold">Набор открыт</span>
+                            {% elif project.status == 'closed' %}
+                                <span class="px-2 py-1 rounded bg-amber-50 text-amber-700 text-xs font-semibold">Набор закрыт</span>
+                            {% elif project.status == 'completed' %}
+                                <span class="px-2 py-1 rounded bg-blue-50 text-blue-700 text-xs font-semibold">Завершён</span>
+                            {% elif project.status == 'cancelled' %}
+                                <span class="px-2 py-1 rounded bg-rose-50 text-rose-700 text-xs font-semibold">Отменён</span>
+                            {% endif %}
+                            <form method="POST" action="{{ url_for('coordinator.update_project_status', project_id=project.id) }}" class="flex items-center gap-2">
+                                <select name="status" class="px-2 py-1 border border-slate-200 rounded-lg text-xs">
+                                    <option value="open" {% if project.status in ['open', 'recruitment_open'] %}selected{% endif %}>Набор открыт</option>
+                                    <option value="closed" {% if project.status == 'closed' %}selected{% endif %}>Набор закрыт</option>
+                                    <option value="completed" {% if project.status == 'completed' %}selected{% endif %}>Завершён</option>
+                                    <option value="cancelled" {% if project.status == 'cancelled' %}selected{% endif %}>Отменён</option>
+                                </select>
+                                <button type="submit" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 rounded-lg text-xs font-medium">Сохранить</button>
+                            </form>
+                        </div>
                     </div>
 
                     <div class="flex items-center gap-2">

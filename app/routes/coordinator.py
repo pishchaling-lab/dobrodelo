@@ -160,6 +160,25 @@ def create_project():
     )
 
 
+@coordinator_bp.route('/project/<int:project_id>/status', methods=['POST'])
+@login_required
+def update_project_status(project_id):
+    check_coordinator()
+    project = Project.query.get_or_404(project_id)
+
+    if not check_project_owner(project):
+        abort(403)
+
+    status = request.form.get('status')
+    if status not in ['open', 'closed', 'completed', 'cancelled']:
+        abort(400)
+
+    project.status = status
+    db.session.commit()
+    flash('Статус проекта обновлён.', 'success')
+    return redirect(url_for('coordinator.dashboard'))
+
+
 @coordinator_bp.route(
     '/project/<int:project_id>/shift/new',
     methods=['GET', 'POST']

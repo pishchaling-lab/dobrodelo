@@ -30,11 +30,10 @@ def index():
 
 @main_bp.route('/catalog')
 def catalog():
-    # В каталоге показываем проекты подтвержденных организаций
-    # со статусом открытого набора
+    # Черновики в каталоге не показываем
     query = Project.query.join(Organization).filter(
         Organization.is_verified == True,
-        Project.status.in_(['open', 'recruitment_open'])
+        Project.status != 'draft'
     )
 
     category = request.args.get('category')

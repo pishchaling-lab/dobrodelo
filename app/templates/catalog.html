@@ -60,6 +60,18 @@
                         </span>
                     </div>
 
+                    <div class="mb-3">
+                        {% if project.status in ['open', 'recruitment_open'] %}
+                            <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-semibold">Набор открыт</span>
+                        {% elif project.status == 'closed' %}
+                            <span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 text-xs font-semibold">Набор закрыт</span>
+                        {% elif project.status == 'completed' %}
+                            <span class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 text-xs font-semibold">Завершён</span>
+                        {% elif project.status == 'cancelled' %}
+                            <span class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 text-xs font-semibold">Отменён</span>
+                        {% endif %}
+                    </div>
+
                     <h3 class="text-lg font-bold text-slate-900 mb-2 leading-snug">
                         <a href="{{ url_for('main.project_detail', project_id=project.id) }}" class="hover:text-brand-600 transition">
                             {{ project.title }}
@@ -77,11 +89,9 @@
                 </div>
 
                 <div class="pt-4 border-t border-slate-100 mt-4 flex items-center justify-between">
-                    <span class="text-xs text-emerald-600 font-medium flex items-center gap-1">
-                        <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span> Набор открыт
-                    </span>
+                    <span class="text-xs text-slate-500 font-medium">{{ project.shifts|length }} смен</span>
                     <a href="{{ url_for('main.project_detail', project_id=project.id) }}" class="px-3.5 py-2 bg-brand-600 hover:bg-brand-700 text-white font-medium rounded-xl text-xs transition">
-                        Выбрать смену
+                        Подробнее
                     </a>
                 </div>
             </div>
