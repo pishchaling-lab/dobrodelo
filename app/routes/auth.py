@@ -3,9 +3,10 @@ from flask import Blueprint, render_template, redirect, url_for, flash, request
 from flask_login import login_user, logout_user, login_required, current_user
 from datetime import datetime
 from urllib.parse import urlparse
-from app.models import db, User, Organization, VolunteerProfile
+from app.services import AuthenticationService
 
 auth_bp = Blueprint('auth', __name__)
+authentication_service = AuthenticationService()
 
 
 @auth_bp.route('/login', methods=['GET', 'POST'])
@@ -25,9 +26,9 @@ def login():
             flash('Пожалуйста, заполните email и пароль.', 'danger')
             return render_template('auth/login.html')
 
-        user = User.query.filter_by(email=email).first()
+        user = authentication_service.authenticate(email, password)
 
-        if user and user.check_password(password):
+        if user:
             login_user(user)
             flash(f'Добро пожаловать, {user.full_name}!', 'success')
 
@@ -71,17 +72,9 @@ def register():
             flash('Пожалуйста, заполните все обязательные поля.', 'warning')
             return redirect(url_for('auth.register'))
 
-        if role not in ('volunteer', 'coordinator'):
-            flash('Выбрана недопустимая роль.', 'warning')
-            return redirect(url_for('auth.register'))
-
         city = request.form.get('city', 'Москва').strip()
         birth_date_str = request.form.get('birth_date')
         phone = request.form.get('phone', '').strip()
-
-        if User.query.filter_by(email=email).first():
-            flash('Пользователь с таким email уже существует.', 'warning')
-            return redirect(url_for('auth.register'))
 
         birth_date = None
 
@@ -93,48 +86,23 @@ def register():
             except ValueError:
                 pass
 
-        user = User(
-            email=email,
-            full_name=full_name,
-            role=role,
-            city=city,
-            birth_date=birth_date,
-            phone=phone
-        )
-
-        user.set_password(password)
-
-        db.session.add(user)
-        db.session.flush()
-
-        # Создаём профиль волонтёра
-        if role == 'volunteer':
-            profile = VolunteerProfile(
-                user_id=user.id,
+        org_name = request.form.get(
+            'org_name', f'Организация {full_name}'
+        ).strip()
+        try:
+            user = authentication_service.register(
+                email=email,
+                password=password,
+                full_name=full_name,
+                role=role,
                 city=city,
                 birth_date=birth_date,
-                no_show_count=0
+                phone=phone,
+                organization_name=org_name,
             )
-            db.session.add(profile)
-
-        # Создаём черновик организации для организатора
-        elif role == 'coordinator':
-            org_name = request.form.get(
-                'org_name',
-                f'Организация {full_name}'
-            ).strip()
-
-            org = Organization(
-                name=org_name,
-                city=city,
-                contact_email=email,
-                contact_phone=phone,
-                owner_id=user.id,
-                is_verified=False
-            )
-            db.session.add(org)
-
-        db.session.commit()
+        except ValueError as error:
+            flash(str(error), 'warning')
+            return redirect(url_for('auth.register'))
 
         if role == 'coordinator':
             flash(

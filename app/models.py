@@ -50,6 +50,16 @@ class User(UserMixin, db.Model):
         # Суммируем часы за подтвержденную явку
         return sum(app.hours_awarded or 0 for app in self.applications if app.status == 'attended')
 
+    @property
+    def unread_notification_count(self):
+        """Количество непрочитанных напоминаний для индикатора навигации."""
+        return Notification.query.filter_by(
+            recipient_id=self.id,
+            status='pending',
+        ).filter(
+            Notification.type.like('shift_reminder:%')
+        ).count()
+
 
 class Organization(db.Model):
     __tablename__ = 'organizations'

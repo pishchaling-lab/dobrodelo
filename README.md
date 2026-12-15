@@ -2,7 +2,7 @@
 
 Веб-платформа для регионального ресурсного центра добровольчества. Сервис связывает некоммерческие организации (НКО), приюты, экологические инициативы и волонтёров, автоматизируя набор на смены, контроль возраста (152-ФЗ), учет волонтерских часов и формирование отчетности для грантодателей.
 
-Репозиторий проекта: **[https://github.com/PacTu6ka/dobrodelo](https://github.com/PacTu6ka/dobrodelo)**
+Репозиторий проекта: **[https://github.com/pishchaling-lab/dobrodelo/tree/main](https://github.com/pishchaling-lab/dobrodelo/tree/main)**
 
 ---
 
@@ -24,6 +24,7 @@
 │   ├── __init__.py                # Фабрика приложения (create_app), регистрация модулей
 │   ├── config.py                  # Конфигурация Flask и SQLAlchemy
 │   ├── models.py                  # Схема базы данных (ORM-модели)
+│   ├── services.py                # Бизнес-правила регистрации и работы волонтёров
 │   │
 │   ├── routes/                    # Контроллеры и маршруты (Flask Blueprints)
 │   │   ├── __init__.py
@@ -57,7 +58,7 @@
 
 ## 🗄 Схема данных и взаимосвязь моделей (ER-модель)
 
-Вся бизнес-логика описана в файле [`app/models.py`](app/models.py). База данных состоит из 6 взаимосвязанных сущностей:
+Схема базы данных описана в [`app/models.py`](app/models.py), а проверки регистрации и волонтёрских заявок — в [`app/services.py`](app/services.py). В этой ER-модели показаны основные взаимосвязанные сущности:
 
 ```mermaid
 erDiagram
@@ -176,7 +177,7 @@ erDiagram
 
 ### Шаг 1. Клонирование репозитория
 ```bash
-git clone https://github.com/PacTu6ka/dobrodelo.git
+git clone https://github.com/pishchaling-lab/dobrodelo.git
 cd dobrodelo
 ```
 
