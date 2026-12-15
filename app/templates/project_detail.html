@@ -124,7 +124,7 @@
                                 <span class="text-xs text-slate-400 italic">Запись доступна для волонтёров</span>
                             {% endif %}
                         {% else %}
-                            <a href="{{url_for('auth.login', next=request.path) }" class="px-5 py-2.5 bg-brand-50 hover:bg-brand-100 text-brand-700 rounded-xl text-xs font-semibold transition">
+                            <a href="{{ url_for('auth.login', next=request.path) }}" class="px-5 py-2.5 bg-brand-50 hover:bg-brand-100 text-brand-700 rounded-xl text-xs font-semibold transition">
                                 Войдите для записи
                             </a>
                         {% endif %}
